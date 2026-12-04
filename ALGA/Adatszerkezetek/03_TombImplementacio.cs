@@ -224,3 +224,15 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 }
+
+// ════════════════════════════════════════════════════════════════════════════════════════
+// ZH-TIPPEK – Tömbös lista / verem / sor
+// ════════════════════════════════════════════════════════════════════════════════════════
+//
+//   TombLista: E (tömb) + n (elemszám); n == E.Length → Bovit(). Bejárás: for (i = 0; i < n; i++) – NEM E.Length-ig!
+//   Leszármazott (pl. EgyediTombLista – ZH #2): E, n → protected (ha a gyerek bejárja a tömböt);
+//     CSAK amit felülírsz → virtual (Beszur / Modosit / ...);
+//     gyerekben override: ellenőrzés → throw vagy base.Metodus(...).  Modosit-nál a SAJÁT indexét hagyd ki (continue).
+//   Hozzafuz itt Beszur(n, ertek)-et hív → ha a Beszur-t override-olod, a Hozzafuz-on át is lefut az ellenőrzés.
+//   TombSor körkörös: index = (index + 1) % E.Length;  TombVerem: E[n-1] a teteje.
+//   Tele → NincsHelyKivetel, üres → NincsElemKivetel, rossz index → HibasIndexKivetel (mind az ADT.cs-ben van).

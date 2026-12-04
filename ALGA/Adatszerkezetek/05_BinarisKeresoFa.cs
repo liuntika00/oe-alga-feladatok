@@ -140,3 +140,34 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 }
+
+// ════════════════════════════════════════════════════════════════════════════════════════
+// ZH-TIPPEK – Bináris keresőfa (FaHalmaz)
+// ════════════════════════════════════════════════════════════════════════════════════════
+//
+// FELÉPÍTÉS
+//   FaElem   egy csúcs: tart, bal (kisebbek), jobb (nagyobbak).  FaHalmaz: csak a 'gyoker'-et tartja.
+//   Minden művelet két részből áll:  public KAPU (a gyökeret adja tovább)  +  protected static MUNKÁS(FaElem<T>? p, ...)
+//   A munkás első sora mindig:  if (p == null) ...   (üres részfa – itt áll meg a rekurzió)
+//
+// 1. TÍPUS – meglévő osztály bővítése
+//   Új mező a csúcsban    FaElem-be (pl. darab = 1 – minta ZH). Kétgyerekes törlésnél a KetGyerekesTorles a
+//                         felhúzott elem értékét másolja → az új mezőt is másold vele (torlendo.mezo = e.mezo)!
+//   Beszur módosítása     az egyenlő értéket az 'else' ág kapja (if > 0 / else if < 0 / else) – ami a lánc UTÁN
+//                         állna, az rekurzióból visszatérve az útvonal MINDEN csúcsán lefutna
+//   Torol módosítása      a megtalált ág ('else {') ELEJÉRE: darab--; if (darab > 0) return p;  → utána a régi kód
+//   Keresős lekérdezés    Darab, Keres, Melyseg(ertek): az Eleme/ReszfaEleme másolata; null → alapérték (0 / false /
+//                         kivétel), megtalálva → a kért adat. Egy ágon megy le (balra VAGY jobbra).
+//   "Minden csúcs" feladat Magassag, Elemszam, LevelekSzama, Osszeg, Max: null → 0, különben a két rekurzív hívás
+//                         eredményéből: Magassag = Max(bal, jobb) + 1;  Elemszam = bal + jobb + 1
+//   Legkisebb/Legnagyobb  nem kell rekurzió: p = gyoker; while (p.bal != null) p = p.bal;  (üres fa → NincsElemKivetel)
+//   InOrder bejárás       ReszfaBejarasInOrder = növekvő sorrend (pl. "rendezett lista" feladathoz)
+//
+// 2. TÍPUS – leszármazott
+//   A SZÜLŐN ehhez:       gyoker → protected;  Beszur / Torol / Eleme → public virtual;  gyerekben override + base.
+//
+// CSAPDÁK
+//   - a FaHalmaz-nak NINCS bal/jobb mezője, csak a FaElem-nek → a munkás kapja a csúcsot (p.bal, p.jobb)
+//   - a hívás eredményét vissza kell írni: gyoker = Reszfa...(gyoker, ...);  p.bal = Reszfa...(p.bal, ...);
+//   - összehasonlítás: p.tart.CompareTo(ertek)  > 0 → balra,  < 0 → jobbra,  == 0 → megvan
+//   - NincsElemKivetel már létezik (ADT.cs) – ne írd meg újra

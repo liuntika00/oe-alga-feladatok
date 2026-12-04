@@ -258,3 +258,33 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 }
+
+// ════════════════════════════════════════════════════════════════════════════════════════
+// ZH-TIPPEK – Láncolt lista / verem / sor
+// ════════════════════════════════════════════════════════════════════════════════════════
+//
+// FELÉPÍTÉS
+//   LancElem: tart + kov.  LancoltLista: fej + n (elemszám).  Bejárás: p = fej; while (p != null) { ...; p = p.kov; }
+//   Elem(index) – privát segéd, ami az index-edik láncelemet adja (HibasIndexKivetel, ha rossz az index).
+//
+// 2. TÍPUS – leszármazott (minta ZH: FeltetelesLancoltLista)
+//   A SZÜLŐN ehhez:       CSAK amit felülírsz → public virtual (itt: Beszur, Hozzafuz, Modosit – a Kiolvas NEM)
+//                         fej, n → protected CSAK ha a gyerek maga járja a láncot; FelteteltModosit-hoz a public
+//                         Bejar elég (a gyerek örökli: simán Bejar(...)), protected nem kell
+//   Gyerek:               public class X<T> : LancoltLista<T>  – ugyanebben a fájlban és névtérben
+//                         ctor: Func<T, bool> feltetel paramétert mezőben tárolja
+//                         override Metodus(...): if (!feltetel(ertek)) throw new SajatKivetel(); base.Metodus(...);
+//                         FelteteltModosit(uj): Bejar(x => { if (!uj(x)) throw ...; });  feltetel = uj;
+//   Saját kivétel:        public class SajatKivetel : Exception { }  – a névtérben, NEM az osztályon belül
+//
+// 1. TÍPUS – bővítés (pl. Tartalmazza, Megfordit, ElsoIndex, TorolIndexen, Szur(Func<T,bool>))
+//   Az eredmény-lista is a saját osztály legyen (new LancoltLista<T>()); egyezés: EqualityComparer<T>.Default.Equals
+//   Láncon belüli módosításnál: elozo.kov = p.kov (kifűzés), fej-et külön kezeld (elozo == null), n-et frissítsd.
+//
+// CSAPDÁK
+//   - 'override' kell, nem 'new' (a teszt szülő típusú változón keresztül is hívja)
+//   - itt a Hozzafuz NEM a Beszur-t hívja (a TombListában igen) → Beszur, Hozzafuz, Modosit: mindhárom külön override
+//   - a lambdából dobott kivétel is kijön a Bejar-ból → FelteteltModosit-hoz ez elég
+//   - a LancoltLista.Bejar az ÉRTÉKET adja át (x), nem a láncelemet → uj(x), NEM x.tart
+//   - metódusban a szülő hívása: base.Beszur(index, ertek);   a ': base(...)' CSAK konstruktornál létezik
+//   - a LancoltLista() ctor-a paraméter nélküli → a gyerek ctor-ánál a ': base()' elhagyható

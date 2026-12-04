@@ -141,3 +141,27 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 }
+
+// ════════════════════════════════════════════════════════════════════════════════════════
+// ZH-TIPPEK – Súlyozatlan gráf és bejárások
+// ════════════════════════════════════════════════════════════════════════════════════════
+//
+// GRÁF (CsucsmatrixSulyozatlanEgeszGraf) – minden az M[honnan, hova] mátrixon
+//   KiFok(c)      M c. SORÁBAN hány true      BeFok(c)   M c. OSZLOPÁBAN hány true
+//   ElTorol(a,b)  ha !M[a,b] → NincsElKivetel, különben M[a,b] = false
+//   Irányított!   UjEl(a, b) csak a → b; irányítatlanhoz mindkét irány kellene.
+//
+// BEJÁRÁSOK – új metódus a GrafBejarasok-ba: public static ... Nev<V, E>(Graf<V, E> g, ...) where V : IComparable
+//   Számolás / gyűjtés (ElerhetoCsucsokSzama, ElerhetoCsucsok):
+//                 NE írd újra – hívd meg lambdával:  int db = 0; SzelessegiBejaras(g, start, x => db++);
+//   Elérhető-e (Elerheto(honnan, hova)):  a SzelessegiBejaras visszaadott halmazán: .Eleme(hova)
+//   Csúcsonkénti adat (Tavolsag, Szulo/út): másold le a SzelessegiBejaras törzsét, és tegyél mellé egy szótárat:
+//                 Szotar<V, int> tav = new HasitoSzotarTulcsordulasiTerulettel<V, int>(10);
+//                 indulás: tav.Beir(honnan, 0);   új szomszéd x: tav.Beir(x, tav.Kiolvas(k) + 1);
+//                 cél: Sorbol után  if (k.CompareTo(hova) == 0) return tav.Kiolvas(k);   a ciklus UTÁN: return -1;
+//   Mélységi bejárás: ugyanez rekurzióval (MelysegiBejarasRekurzio) – sorrend más, az elért csúcsok halmaza ugyanaz.
+//
+// CSAPDÁK
+//   - S (Sor) = kit kell még meglátogatni, F (Halmaz) = kit láttunk már → így nincs végtelen ciklus körben
+//   - generikus V összehasonlítás: CompareTo(...) == 0  ('==' nem fordul)
+//   - static class-ban minden metódus static
