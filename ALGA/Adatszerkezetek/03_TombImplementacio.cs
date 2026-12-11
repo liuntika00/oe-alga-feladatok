@@ -223,4 +223,67 @@ namespace OE.ALGA.Adatszerkezetek
         {
         }
     }
+
+    // ===================== ZH3 / 2. feladat - MEGOLDAS (kommentben) =====================
+    // Hasznalathoz: vedd ki a kommentbol, ES az alap kodban (TombSor) ird at:
+    //     T[] E;  int e;  int n;       ->  protected T[] E;  protected int e;  protected int n;
+    //     public void Sorba(T ertek)   ->  public virtual void Sorba(T ertek)
+    // (a leszarmazott csak a protected mezoket latja, override csak virtual-ra irhato)
+    // =====================================================================================
+    //
+    // // sajat kivetel, ami tartalmazza a be nem szurhato erteket
+    // public class NemBeszurhato<T> : Exception
+    // {
+    //     public T ertek;
+    //
+    //     public NemBeszurhato(T ertek)
+    //     {
+    //         this.ertek = ertek;
+    //     }
+    // }
+    //
+    // // where T : IComparable kell, mert a probalt ertekeket FaHalmaz-ban taroljuk
+    // public class EgyedireModositoSor<T> : TombSor<T> where T : IComparable
+    // {
+    //     // 1. pont: T -> T fuggveny (T parametert var, T-t ad vissza)
+    //     Func<T, T> modositoFuggveny;
+    //
+    //     public EgyedireModositoSor(int meret, Func<T, T> modositoFuggveny) : base(meret)
+    //     {
+    //         this.modositoFuggveny = modositoFuggveny;
+    //     }
+    //
+    //     // benne van-e mar a sorban? A tomb korkoros: az elso elem E[e]-n van,
+    //     // a kovetkezok E[(e+1) % E.Length], E[(e+2) % E.Length], ... n darab
+    //     bool SorbanVan(T ertek)
+    //     {
+    //         for (int i = 0; i < n; i++)
+    //         {
+    //             if (E[(e + i) % E.Length].CompareTo(ertek) == 0)
+    //             {
+    //                 return true;
+    //             }
+    //         }
+    //         return false;
+    //     }
+    //
+    //     public override void Sorba(T ertek)
+    //     {
+    //         Halmaz<T> probaltak = new FaHalmaz<T>();    // 3/iii. az eddig kapott ertekek
+    //         T aktualis = ertek;
+    //
+    //         while (SorbanVan(aktualis))                 // 3/ii. amig a sorban van, probalkozunk
+    //         {
+    //             probaltak.Beszur(aktualis);
+    //             aktualis = modositoFuggveny(aktualis);  // 3/i. uj ertek a fuggvennyel
+    //
+    //             if (probaltak.Eleme(aktualis))          // 3/iii. mar volt ilyen -> kor, felesleges tovabb
+    //             {
+    //                 throw new NemBeszurhato<T>(ertek);  // az eredetileg beszurni kivant erteket tartalmazza
+    //             }
+    //         }
+    //
+    //         base.Sorba(aktualis);                       // 2. pont / 3/i.: meg nincs a sorban -> felvesszuk
+    //     }
+    // }
 }

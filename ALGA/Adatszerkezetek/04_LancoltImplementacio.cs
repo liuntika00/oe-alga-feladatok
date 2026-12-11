@@ -257,4 +257,161 @@ namespace OE.ALGA.Adatszerkezetek
         {
         }
     }
+
+    // ===================== ZH1 / 2. feladat - MEGOLDAS (kommentben) =====================
+    // Hasznalathoz: vedd ki a kommentbol, ES az alap kodban (LancoltLista) ird at:
+    //     LancElem<T>? fej;  int n;   ->  internal LancElem<T>? fej;  internal int n;
+    //         (internal: ugyanabban a projektben mas osztaly is latja -> cel.fej, forras1.fej)
+    //     + uj sor a mezok ala:        public event Action? ValtozasTortent;
+    //     + a Hozzafuz, a Beszur es a Torol metodus utolso sora:
+    //                                  ValtozasTortent?.Invoke();
+    // =====================================================================================
+    //
+    // public class CelMegvaltozott : Exception { }
+    //
+    // // NEM leszarmazottja a LancoltListanak, csak hasznal harmat (has-a)
+    // public class LancoltListaOsszefesulo<T>
+    // {
+    //     LancoltLista<T> forras1;
+    //     LancoltLista<T> forras2;
+    //     LancoltLista<T> cel;
+    //
+    //     bool sajatValtozas = false;     // true, amig az Osszefesules dolgozik
+    //
+    //     public LancoltListaOsszefesulo(LancoltLista<T> forras1, LancoltLista<T> forras2, LancoltLista<T> cel)
+    //     {
+    //         this.forras1 = forras1;     // 1/i. privat mezokbe
+    //         this.forras2 = forras2;
+    //         this.cel = cel;
+    //
+    //         Osszefesules();             // 4/i. azonnal lefut
+    //
+    //         forras1.ValtozasTortent += Osszefesules;    // 4/ii. feliratkozas (zarojel NELKUL!)
+    //         forras2.ValtozasTortent += Osszefesules;
+    //         cel.ValtozasTortent += CelValtozott;        // 4/iii.
+    //     }
+    //
+    //     void CelValtozott()
+    //     {
+    //         if (!sajatValtozas)         // csak akkor hiba, ha NEM mi valtoztattuk
+    //         {
+    //             throw new CelMegvaltozott();
+    //         }
+    //     }
+    //
+    //     public void Osszefesules()
+    //     {
+    //         sajatValtozas = true;
+    //
+    //         cel.fej = null;             // 2/i. a cel kiuritese (ehhez internal fej es n kell)
+    //         cel.n = 0;
+    //
+    //         LancElem<T>? p1 = forras1.fej;
+    //         LancElem<T>? p2 = forras2.fej;
+    //
+    //         // 2/ii. felvaltva 1-1 elem; elejere szuras: fej = new LancElem<T>(ertek, fej) -> O(1)
+    //         while (p1 != null || p2 != null)
+    //         {
+    //             if (p1 != null)
+    //             {
+    //                 cel.Beszur(0, p1.tart);
+    //                 p1 = p1.kov;
+    //             }
+    //             if (p2 != null)
+    //             {
+    //                 cel.Beszur(0, p2.tart);
+    //                 p2 = p2.kov;
+    //             }
+    //         }
+    //
+    //         sajatValtozas = false;
+    //     }
+    // }
+
+    // ===================== ZH2 / 1. feladat - MEGOLDAS (kommentben) =====================
+    // Hasznalathoz: vedd ki a kommentbol, ES az alap kodban (LancoltLista) ird at:
+    //     public void Hozzafuz(T ertek)            ->  public virtual void Hozzafuz(T ertek)
+    //     public void Beszur(int index, T ertek)   ->  public virtual void Beszur(int index, T ertek)
+    // =====================================================================================
+    //
+    // public class EgyediLancoltLista<T> : LancoltLista<T>
+    // {
+    //     bool csakegyediek;
+    //
+    //     public EgyediLancoltLista(bool csakegyediek)
+    //     {
+    //         this.csakegyediek = csakegyediek;
+    //     }
+    //
+    //     public bool Csakegyediek
+    //     {
+    //         get { return csakegyediek; }
+    //         set
+    //         {
+    //             csakegyediek = value;
+    //             if (csakegyediek)
+    //             {
+    //                 // a duplikatumok eltavolitasa:
+    //                 // 1) egyedi masolat (a Hozzafuz override kiszuri a duplikatumot)
+    //                 EgyediLancoltLista<T> egyediek = new EgyediLancoltLista<T>(true);
+    //                 this.Bejar(x => egyediek.Hozzafuz(x));
+    //                 // 2) mindent torlunk a sajat listabol
+    //                 egyediek.Bejar(x => this.Torol(x));
+    //                 // 3) visszarakjuk az egyedi elemeket
+    //                 egyediek.Bejar(x => this.Hozzafuz(x));
+    //             }
+    //         }
+    //     }
+    //
+    //     // minden kulonbozo ertekhez: hanyszor szerepel
+    //     public Szotar<T, int> ErtekMegszamolas()
+    //     {
+    //         // a Szotar interface egyetlen implementacioja a HasitoSzotarTulcsordulasiTerulettel
+    //         Szotar<T, int> szotar = new HasitoSzotarTulcsordulasiTerulettel<T, int>(Math.Max(Elemszam, 1));
+    //         this.Bejar(x =>
+    //         {
+    //             int db = 0;
+    //             this.Bejar(y =>
+    //             {
+    //                 if (x.Equals(y))
+    //                 {
+    //                     db++;
+    //                 }
+    //             });
+    //             szotar.Beir(x, db);
+    //         });
+    //         return szotar;
+    //     }
+    //
+    //     private bool Tartalmaz(T ertek)
+    //     {
+    //         bool talalt = false;
+    //         this.Bejar(x =>
+    //         {
+    //             if (ertek.Equals(x))
+    //             {
+    //                 talalt = true;
+    //             }
+    //         });
+    //         return talalt;
+    //     }
+    //
+    //     public override void Hozzafuz(T ertek)
+    //     {
+    //         if (csakegyediek && Tartalmaz(ertek))   // egyedi modban a mar meglevot nem vesszuk fel
+    //         {
+    //             return;
+    //         }
+    //         base.Hozzafuz(ertek);
+    //     }
+    //
+    //     public override void Beszur(int index, T ertek)
+    //     {
+    //         if (csakegyediek && Tartalmaz(ertek))
+    //         {
+    //             return;
+    //         }
+    //         base.Beszur(index, ertek);
+    //     }
+    // }
 }
